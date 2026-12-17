@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NDA રિવર્સ કાઉન્ટડાઉન</title>
+  <!-- Load Google Font for crisp Gujarati & Latin typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* Reset and base variables */
+    :root {
+      --bg-base: #060b16;
+      --card-bg-top: #111a2e;
+      --card-bg-bottom: #0b1220;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.3);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-sky: #38bdf8;
+      --accent-sky-dark: #0284c7;
+      --accent-amber: #fbbf24;
+      --unit-bg: rgba(15, 23, 42, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.12), transparent 42%),
+        radial-gradient(circle at 80% 85%, rgba(251, 191, 36, 0.08), transparent 45%),
+        var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Noto Sans Gujarati', 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Main Widget Card */
+    .widget-card {
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(155deg, var(--card-bg-top) 0%, var(--card-bg-bottom) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow:
+        0 24px 54px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top subtle accent bar */
+    .widget-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-sky), var(--accent-amber), transparent);
+      opacity: 0.85;
+    }
+
+    /* Status Badge */
+    .header-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--accent-amber);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent-amber);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-amber);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Primary Total Hours Display */
+    .hero-hours {
+      margin: 6px 0 22px;
+      padding: 16px 12px;
+      background: rgba(2, 132, 199, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      border-radius: 20px;
+    }
+
+    .total-hours-value {
+      font-family: 'Inter', 'Noto Sans Gujarati', sans-serif;
+      font-size: clamp(44px, 11vw, 62px);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--accent-sky);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
+    }
+
+    .total-hours-label {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: 0.3px;
+    }
+
+    /* 4-Box Time Breakdown Grid */
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .time-box {
+      background: var(--unit-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 6px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .time-box:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+    }
+
+    .time-value {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(20px, 5vw, 24px);
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .time-label {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Progress Bar Section */
+    .progress-section {
+      text-align: left;
+      margin-bottom: 22px;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .progress-percent {
+      color: var(--accent-sky);
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-sky-dark), var(--accent-sky), var(--accent-amber));
+      border-radius: 999px;
+      transition: width 0.5s ease-out;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Toggle Switch Buttons */
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: 'Inter', 'Noto Sans Gujarati', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .toggle-btn.active {
+      background: linear-gradient(135deg, var(--accent-sky-dark), #0369a1);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    }
+
+    /* Target Date Label */
+    .target-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Mobile responsiveness tweaks */
+    @media (max-width: 380px) {
+      .widget-card {
+        padding: 22px 16px 20px;
+        border-radius: 22px;
+      }
+      .breakdown-grid {
+        gap: 6px;
+      }
+      .time-box {
+        padding: 10px 4px;
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="widget-card" aria-label="NDA રિવર્સ કાઉન્ટડાઉન વિજેટ">
+    <!-- Top Badge -->
+    <div class="header-row">
+      <div class="badge" id="examTitle">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>NDA (II) 2027 રિવર્સ કાઉન્ટડાઉન</span>
+      </div>
+    </div>
+
+    <!-- Main Total Remaining Hours -->
+    <section class="hero-hours" aria-live="polite">
+      <div class="total-hours-value" id="totalHours">0</div>
+      <div class="total-hours-label">કુલ કલાકો બાકી</div>
+    </section>
+
+    <!-- 4-Box Breakdown -->
+    <section class="breakdown-grid" aria-label="બાકી સમયનો વિગતવાર હિસાબ">
+      <div class="time-box">
+        <div class="time-value" id="days">0</div>
+        <div class="time-label">દિવસ</div>
+      </div>
+      <div class="time-box">
+        <div class="time-value" id="hours">00</div>
+        <div class="time-label">કલાક</div>
+      </div>
+      <div class="time-box">
+        <div class="time-value" id="mins">00</div>
+        <div class="time-label">મિનિટ</div>
+      </div>
+      <div class="time-box">
+        <div class="time-value" id="secs">00</div>
+        <div class="time-label">સેકન્ડ</div>
+      </div>
+    </section>
+
+    <!-- Visual Progress Bar -->
+    <section class="progress-section" aria-label="સમયની પ્રગતિ">
+      <div class="progress-header">
+        <span id="progressLabel">તૈયારીનો સમય પસાર થયો</span>
+        <span class="progress-percent" id="progressPercent">0.0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- Exam Toggle Buttons -->
+    <div class="toggle-group" role="tablist" aria-label="પરીક્ષા પસંદ કરો">
+      <button
+        type="button"
+        class="toggle-btn active"
+        id="btnNda2"
+        role="tab"
+        aria-selected="true"
+        onclick="selectExam('nda2')"
+      >
+        NDA (II) 2027
+      </button>
+      <button
+        type="button"
+        class="toggle-btn"
+        id="btnNda1"
+        role="tab"
+        aria-selected="false"
+        onclick="selectExam('nda1')"
+      >
+        NDA (I) 2027
+      </button>
+    </div>
+
+    <!-- Target Label -->
+    <div class="target-label" id="targetLabel">
+      લક્ષ્ય: 19 સપ્ટેમ્બર 2027, સવારે 10:00
+    </div>
+  </main>
+
+  <script>
+    // Exam configurations with fixed 1-year preparation window for progress calculation
+    const EXAMS = {
+      nda2: {
+        title: 'NDA (II) 2027 રિવર્સ કાઉન્ટડાઉન',
+        targetIso: '2027-09-19T10:00:00+05:30',
+        startIso: '2026-09-19T10:00:00+05:30',
+        label: 'લક્ષ્ય: 19 સપ્ટેમ્બર 2027, સવારે 10:00',
+        btnId: 'btnNda2'
+      },
+      nda1: {
+        title: 'NDA (I) 2027 રિવર્સ કાઉન્ટડાઉન',
+        targetIso: '2027-04-11T10:00:00+05:30',
+        startIso: '2026-04-11T10:00:00+05:30',
+        label: 'લક્ષ્ય: 11 એપ્રિલ 2027, સવારે 10:00',
+        btnId: 'btnNda1'
+      }
+    };
+
+    let activeExamKey = 'nda2';
+
+    /**
+     * Pad single-digit numbers with a leading zero.
+     */
+    function pad(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    /**
+     * Switch between NDA (II) 2027 and NDA (I) 2027.
+     */
+    function selectExam(key) {
+      if (!EXAMS[key]) return;
+      activeExamKey = key;
+      const exam = EXAMS[key];
+
+      const badgeSpan = document.querySelector('#examTitle span:last-child');
+      if (badgeSpan) badgeSpan.textContent = exam.title;
+      document.getElementById('targetLabel').textContent = exam.label;
+
+      document.querySelectorAll('.toggle-btn').forEach((btn) => {
+        const isActive = btn.id === exam.btnId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+
+      updateCountdown();
+    }
+
+    /**
+     * Calculate and render remaining hours, breakdown, and progress bar.
+     */
+    function updateCountdown() {
+      const exam = EXAMS[activeExamKey];
+      const now = Date.now();
+      const targetTime = new Date(exam.targetIso).getTime();
+      const startTime = new Date(exam.startIso).getTime();
+      const diff = targetTime - now;
+
+      if (diff <= 0) {
+        document.getElementById('totalHours').textContent = '0';
+        document.getElementById('days').textContent = '0';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('mins').textContent = '00';
+        document.getElementById('secs').textContent = '00';
+        document.getElementById('progressPercent').textContent = '100.0%';
+        document.getElementById('progressFill').style.width = '100%';
+        document.getElementById('progressLabel').textContent = 'પરીક્ષાનો સમય થઈ ગયો છે!';
+        return;
+      }
+
+      // Compute total remaining hours with Indian number formatting
+      const totalHours = Math.floor(diff / (1000 * 60 * 60));
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById('totalHours').textContent = totalHours.toLocaleString('en-IN');
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = pad(hours);
+      document.getElementById('mins').textContent = pad(mins);
+      document.getElementById('secs').textContent = pad(secs);
+
+      // Compute elapsed percentage over the 1-year window
+      const totalWindow = Math.max(1, targetTime - startTime);
+      const elapsed = Math.min(totalWindow, Math.max(0, now - startTime));
+      const percent = (elapsed / totalWindow) * 100;
+
+      document.getElementById('progressPercent').textContent = `${percent.toFixed(1)}%`;
+      document.getElementById('progressFill').style.width = `${percent}%`;
+      document.getElementById('progressLabel').textContent = 'તૈયારીનો સમય પસાર થયો';
+    }
+
+    // Initialize immediately and tick every second
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    });
+  </script>
+</body>
+</html>
